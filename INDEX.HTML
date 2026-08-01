@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dual Barcode Scanner</title>
+
+https://unpkg.com/html5-qrcodescript>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:15px;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:15px;
+    color:#333;
+}
+
+.tabs{
+    display:flex;
+    margin-bottom:15px;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.tab{
+    flex:1;
+    padding:12px;
+    border:none;
+    background:#d9d9d9;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+}
+
+.tab.active{
+    background:#0078d7;
+    color:white;
+}
+
+.panel{
+    display:none;
+}
+
+.panel.active{
+    display:block;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    border-radius:12px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+#reader1,
+#reader2{
+    width:100%;
+    margin-bottom:15px;
+}
+
+.label{
+    font-weight:bold;
+    margin-bottom:8px;
+    color:#333;
+}
+
+.value-box{
+    width:100%;
+    padding:12px;
+    border:2px solid #0078d7;
+    border-radius:8px;
+    font-size:16px;
+    margin-bottom:10px;
+}
+
+.btn{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+    margin-top:8px;
+}
+
+.scan-btn{
+    background:#0078d7;
+    color:white;
+}
+
+.clear-btn{
+    background:#dc3545;
+    color:white;
+}
+
+.submit-btn{
+    background:#28a745;
+    color:white;
+    margin-top:20px;
+    font-weight:bold;
+}
+
+.summary{
+    background:white;
+    margin-top:20px;
+    padding:15px;
+    border-radius:12px;
+}
+
+.summary div{
+    margin-bottom:10px;
+}
+
+@media(max-width:480px){
+    h1{
+        font-size:22px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Dual Barcode Scanner</h1>
+
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab(1)">Barcode 1</button>
+        <button class="tab" onclick="switchTab(2)">Barcode 2</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div id="panel1" class="panel active">
+        <div class="card">
+            <div class="label">Barcode 1</div>
+
+            <div id="reader1"></div>
+
+            <input
+                id="barcode1"
+                class="value-box"
+                placeholder="Scan or enter Barcode 1">
+
+            <button class="btn scan-btn" onclick="startScanner1()">
+                Start Scanner
+            </button>
+
+            <button class="btn clear-btn" onclick="clearBarcode1()">
+                Clear Barcode 1
+            </button>
+        </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div id="panel2" class="panel">
+        <div class="card">
+            <div class="label">Barcode 2</div>
+
+            <div id="reader2"></div>
+
+            <input
+                id="barcode2"
+                class="value-box"
+                placeholder="Scan or enter Barcode 2">
+
+            <button class="btn scan-btn" onclick="startScanner2()">
+                Start Scanner
+            </button>
+
+            <button class="btn clear-btn" onclick="clearBarcode2()">
+                Clear Barcode 2
+            </button>
+        </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary">
+        <h3>Scanned Values</h3>
+
+        <div>
+            <strong>Barcode 1:</strong>
+            <span id="display1">-</span>
+        </div>
+
+        <div>
+            <strong>Barcode 2:</strong>
+            <span id="display2">-</span>
+        </div>
+
+        <button class="btn submit-btn" onclick="sendEmail()">
+            Submit via Email
+        </button>
+    </div>
+
+</div>
+
+<script>
+let scanner1Started = false;
+let scanner2Started = false;
+
+let htmlScanner1;
+let htmlScanner2;
+
+function switchTab(tabNo){
+
+    document.querySelectorAll('.tab')
+        .forEach(t=>t.classList.remove('active'));
+
+    document.querySelectorAll('.panel')
+        .forEach(p=>p.classList.remove('active'));
+
+    document.querySelectorAll('.tab')[tabNo-1]
+        .classList.add('active');
+
+    document.getElementById('panel'+tabNo)
+        .classList.add('active');
+}
+
+function startScanner1(){
+
+    if(scanner1Started) return;
+
+    htmlScanner1 = new Html5Qrcode("reader1");
+
+    htmlScanner1.start(
+        { facingMode: "environment" },
+        {
+            fps: 10,
+            qrbox: 250
+        },
+        (decodedText)=>{
+
+            document.getElementById("barcode1").value = decodedText;
+            document.getElementById("display1").textContent = decodedText;
+
+            htmlScanner1.stop();
+            scanner1Started = false;
+        }
+    );
+
+    scanner1Started = true;
+}
+
+function startScanner2(){
+
+    if(scanner2Started) return;
+
+    htmlScanner2 = new Html5Qrcode("reader2");
+
+    htmlScanner2.start(
+        { facingMode: "environment" },
+        {
+            fps:10,
+            qrbox:250
+        },
+        (decodedText)=>{
+
+            document.getElementById("barcode2").value = decodedText;
+            document.getElementById("display2").textContent = decodedText;
+
+            htmlScanner2.stop();
+            scanner2Started = false;
+        }
+    );
+
+    scanner2Started = true;
+}
+
+document.getElementById("barcode1").addEventListener(
+    "input",
+    function(){
+        document.getElementById("display1").textContent =
+        this.value || "-";
+    }
+);
+
+document.getElementById("barcode2").addEventListener(
+    "input",
+    function(){
+        document.getElementById("display2").textContent =
+        this.value || "-";
+    }
+);
+
+function clearBarcode1(){
+    document.getElementById("barcode1").value="";
+    document.getElementById("display1").textContent="-";
+}
+
+function clearBarcode2(){
+    document.getElementById("barcode2").value="";
+    document.getElementById("display2").textContent="-";
+}
+
+function sendEmail(){
+
+    const barcode1 =
+        document.getElementById("barcode1").value;
+
+    const barcode2 =
+        document.getElementById("barcode2").value;
+
+    if(!barcode1 || !barcode2){
+        alert("Please scan both barcodes first.");
+        return;
+    }
+
+    const subject =
+        encodeURIComponent("Barcode Scan Submission");
+
+    const body =
+        encodeURIComponent(
+            "Barcode 1: " + barcode1 +
+            "\nBarcode 2: " + barcode2
+        );
+
+    /* Replace with your email */
+    const email =
+        "vandanpatel3896@gmail.com";
+
+    window.location.href =
+        `mailto:${email}?subject=${subject}&body=${body}`;
+}
+</script>
+
+</body>
+</html>
